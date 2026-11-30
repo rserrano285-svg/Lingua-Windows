@@ -130,8 +130,53 @@ _GOOGLE_LAST_CALL = 0.0
 _GOOGLE_MIN_INTERVAL = 0.15
 
 
+def _google_request(url):
+    """Una petición a Google con User-Agent de navegador."""
+    global _GOOGLE_LAST_CALL
+    wait_for_slot = _GOOGLE_MIN_INTERVAL - (time.monotonic() - _GOOGLE_LAST_CALL)
+    if wait_for_slot > 0:
+        time.sleep(wait_for_slot)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    _GOOGLE_LAST_CALL = time.monotonic()
+    return data
+
+
+def _parse_google_response(data):
+    """Sirve tanto para clients5 (array de strings) como para translate_a/single."""
+    if isinstance(data, str):
+        return data
+    if not isinstance(data, list) or not data:
+        return ""
+    first = data[0]
+    if isinstance(first, str):
+        return first
+    if isinstance(first, list):
+        if first and isinstance(first[0], str):
+            return first[0]
+        return "".join(
+            part[0] for part in first if isinstance(part, list) and isinstance(part[0], str)
+        )
+    return ""
+
+
+def _mymemory_translate(text, source_language, target_language):
+    """Último recurso cuando Google falla de forma sostenida."""
+    pair = f"{source_language}|{target_language}"
+    query = urllib.parse.urlencode({"q": text, "langpair": pair})
+    url = "https://api.mymemory.translated.net/get?" + query
+    req = urllib.request.Request(url, headers={"User-Agent": "Lingua/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    translated = (data.get("responseData") or {}).get("translatedText", "")
+    if not translated or re.search(r"MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR", translated, re.I):
+        raise RuntimeError("MyMemory tampoco pudo traducir")
+    return translated
+
+
 def _google_translate(texts, source_language, target_language):
-    """Traduce líneas con Google Translate con ritmo, reintentos y caché (evita 429)."""
+    """Traduce líneas con ritmo, reintentos, dos endpoints de Google y respaldo MyMemory."""
     global _GOOGLE_LAST_CALL
     results = []
     for text in texts:
@@ -140,41 +185,43 @@ def _google_translate(texts, source_language, target_language):
             results.append(_GOOGLE_TRANSLATE_CACHE[cache_key])
             continue
 
-        query = urllib.parse.urlencode(
-            {"client": "gtx", "sl": source_language, "tl": target_language, "dt": "t", "q": text}
-        )
-        request_url = "https://translate.googleapis.com/translate_a/single?" + query
-        req = urllib.request.Request(request_url, headers={"User-Agent": "Lingua/1.0"})
-        translated = None
+        sources = [
+            lambda: "https://clients5.google.com/translate_a/t?" + urllib.parse.urlencode(
+                {"client": "dict-chrome-ex", "sl": source_language, "tl": target_language, "dt": "t", "q": text}
+            ),
+            lambda: "https://translate.googleapis.com/translate_a/single?" + urllib.parse.urlencode(
+                {"client": "gtx", "sl": source_language, "tl": target_language, "dt": "t", "q": text}
+            ),
+        ]
+        translated = ""
         last_error = None
-        for attempt in range(5):
-            wait_for_slot = _GOOGLE_MIN_INTERVAL - (time.monotonic() - _GOOGLE_LAST_CALL)
-            if wait_for_slot > 0:
-                time.sleep(wait_for_slot)
+        for attempt in range(4):
+            for make_url in sources:
+                try:
+                    translated = _parse_google_response(_google_request(make_url())).strip()
+                    if translated:
+                        break
+                except urllib.error.HTTPError as error:
+                    last_error = error
+                    if error.code not in (429, 500, 502, 503, 504):
+                        break
+                except Exception as error:
+                    last_error = error
+            if translated:
+                break
+            if attempt < 3:
+                time.sleep(min(12, 0.8 * (2 ** attempt)) + random.uniform(0, 0.4))
+
+        if not translated:
             try:
-                with urllib.request.urlopen(req, timeout=20) as response:
-                    data = json.loads(response.read().decode("utf-8"))
-                _GOOGLE_LAST_CALL = time.monotonic()
-                translated = "".join(
-                    part[0] for part in data[0] if isinstance(part, list) and isinstance(part[0], str)
-                ).strip() or text
-                break
-            except urllib.error.HTTPError as error:
-                last_error = error
-                if error.code in (429, 500, 502, 503, 504) and attempt < 4:
-                    time.sleep(min(12, 0.8 * (2 ** attempt)) + random.uniform(0, 0.4))
-                    continue
-                break
+                translated = _mymemory_translate(text, source_language, target_language).strip()
             except Exception as error:
-                last_error = error
-                if attempt < 4:
-                    time.sleep(min(12, 0.8 * (2 ** attempt)) + random.uniform(0, 0.4))
-                    continue
-                break
-        if translated is None:
-            raise RuntimeError(f"Google Translate no respondió: {last_error}") from last_error
-        _GOOGLE_TRANSLATE_CACHE[cache_key] = translated
-        results.append(translated)
+                raise RuntimeError(
+                    f"Google Translate no respondió ({last_error}) y MyMemory tampoco: {error}"
+                ) from error
+
+        _GOOGLE_TRANSLATE_CACHE[cache_key] = translated or text
+        results.append(translated or text)
     return results
 
 

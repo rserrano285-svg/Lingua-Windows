@@ -2,6 +2,12 @@
 
 Las versiones se documentan aquí y en las notas de release de GitHub; no se muestran en el nombre de la app.
 
+## Corrección — Error 500 persistente de Google (2026-11-29)
+
+- Cadena de respaldo: `clients5.google.com` → `translate.googleapis.com` → **MyMemory**.
+- 4 rondas de reintentos con espera exponencial antes de usar el respaldo.
+- Se mantiene el enrutamiento vía inglés cuando los idiomas de origen y destino no son inglés.
+
 ## Corrección — Google Translate 429 (2026-11-29)
 
 - `_google_translate` ahora limita la frecuencia de peticiones (mínimo 0,15 s), reintenta con espera exponencial ante 429/5xx y usa caché por texto e idiomas.
