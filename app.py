@@ -2,8 +2,10 @@ import json
 import logging
 import math
 import os
+import random
 import re
 import subprocess
+import time
 import tempfile
 import threading
 import urllib.error
@@ -123,24 +125,56 @@ def _ollama_translate(texts, source_language, target_language):
     return [text.strip() for text in translations]
 
 
+_GOOGLE_TRANSLATE_CACHE = {}
+_GOOGLE_LAST_CALL = 0.0
+_GOOGLE_MIN_INTERVAL = 0.15
+
+
 def _google_translate(texts, source_language, target_language):
-    """Traduce líneas con Google Translate (requiere internet)."""
+    """Traduce líneas con Google Translate con ritmo, reintentos y caché (evita 429)."""
+    global _GOOGLE_LAST_CALL
     results = []
     for text in texts:
+        cache_key = (source_language, target_language, text)
+        if cache_key in _GOOGLE_TRANSLATE_CACHE:
+            results.append(_GOOGLE_TRANSLATE_CACHE[cache_key])
+            continue
+
         query = urllib.parse.urlencode(
             {"client": "gtx", "sl": source_language, "tl": target_language, "dt": "t", "q": text}
         )
         request_url = "https://translate.googleapis.com/translate_a/single?" + query
         req = urllib.request.Request(request_url, headers={"User-Agent": "Lingua/1.0"})
-        try:
-            with urllib.request.urlopen(req, timeout=20) as response:
-                data = json.loads(response.read().decode("utf-8"))
-            translated = "".join(
-                part[0] for part in data[0] if isinstance(part, list) and isinstance(part[0], str)
-            )
-        except Exception as error:
-            raise RuntimeError(f"Google Translate no respondió: {error}") from error
-        results.append(translated.strip() or text)
+        translated = None
+        last_error = None
+        for attempt in range(5):
+            wait_for_slot = _GOOGLE_MIN_INTERVAL - (time.monotonic() - _GOOGLE_LAST_CALL)
+            if wait_for_slot > 0:
+                time.sleep(wait_for_slot)
+            try:
+                with urllib.request.urlopen(req, timeout=20) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                _GOOGLE_LAST_CALL = time.monotonic()
+                translated = "".join(
+                    part[0] for part in data[0] if isinstance(part, list) and isinstance(part[0], str)
+                ).strip() or text
+                break
+            except urllib.error.HTTPError as error:
+                last_error = error
+                if error.code in (429, 500, 502, 503, 504) and attempt < 4:
+                    time.sleep(min(12, 0.8 * (2 ** attempt)) + random.uniform(0, 0.4))
+                    continue
+                break
+            except Exception as error:
+                last_error = error
+                if attempt < 4:
+                    time.sleep(min(12, 0.8 * (2 ** attempt)) + random.uniform(0, 0.4))
+                    continue
+                break
+        if translated is None:
+            raise RuntimeError(f"Google Translate no respondió: {last_error}") from last_error
+        _GOOGLE_TRANSLATE_CACHE[cache_key] = translated
+        results.append(translated)
     return results
 
 

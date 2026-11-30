@@ -2,6 +2,11 @@
 
 Las versiones se documentan aquí y en las notas de release de GitHub; no se muestran en el nombre de la app.
 
+## Corrección — Google Translate 429 (2026-11-29)
+
+- `_google_translate` ahora limita la frecuencia de peticiones (mínimo 0,15 s), reintenta con espera exponencial ante 429/5xx y usa caché por texto e idiomas.
+- Evita el error «Google Translate no respondió: HTTP Error 429: Too Many Requests».
+
 ## Mejora — Nombre incremental al guardar (2026-11-28)
 
 - Al guardar el video se sugiere `lingua-translated1.mp4`, `lingua-translated2.mp4`, etc.
