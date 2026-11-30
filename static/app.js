@@ -232,6 +232,33 @@ subtitleBackgroundOpacityNumber.addEventListener("change", () => {
 });
 subtitleTextColor.addEventListener("input", updateSubtitleAppearance);
 subtitleBackgroundColor.addEventListener("input", updateSubtitleAppearance);
+
+// Paletas rápidas + selector + código hexadecimal (igual que en la app de iPhone).
+document.querySelectorAll(".sws").forEach((group) => {
+  const pick = document.getElementById(group.dataset.pick);
+  const hex = document.getElementById(group.dataset.hex);
+  if (!pick || !hex) return;
+  group.querySelectorAll(".sw").forEach((button) => {
+    button.addEventListener("click", () => {
+      pick.value = button.dataset.c;
+      hex.value = button.dataset.c.toUpperCase();
+      updateSubtitleAppearance();
+    });
+  });
+  pick.addEventListener("input", () => {
+    hex.value = pick.value.toUpperCase();
+    updateSubtitleAppearance();
+  });
+  hex.addEventListener("input", () => {
+    let value = hex.value.trim();
+    if (value && value[0] !== "#") value = "#" + value;
+    if (/^#[0-9a-f]{6}$/i.test(value)) {
+      pick.value = value.toLowerCase();
+      updateSubtitleAppearance();
+    }
+  });
+  hex.addEventListener("change", () => { hex.value = pick.value.toUpperCase(); });
+});
 updateSubtitleAppearance();
 
 function showError(message) {

@@ -117,8 +117,17 @@
             <label class="preview-control" for="subtitle-text-color">
               <span>Text color</span>
               <div class="color-control">
-                <input id="subtitle-text-color" type="color" value="#FFFFFF">
-                <output id="subtitle-text-color-value" for="subtitle-text-color">#FFFFFF</output>
+                <div class="sws" data-pick="subtitle-text-color" data-hex="subtitle-text-hex">
+                  <button type="button" class="sw" data-c="#ffffff" style="background:#ffffff" aria-label="Blanco"></button>
+                  <button type="button" class="sw" data-c="#ffd60a" style="background:#ffd60a" aria-label="Amarillo"></button>
+                  <button type="button" class="sw" data-c="#64d2ff" style="background:#64d2ff" aria-label="Azul claro"></button>
+                  <button type="button" class="sw" data-c="#30d158" style="background:#30d158" aria-label="Verde"></button>
+                  <button type="button" class="sw" data-c="#ff9f0a" style="background:#ff9f0a" aria-label="Naranja"></button>
+                  <button type="button" class="sw" data-c="#ff6b9d" style="background:#ff6b9d" aria-label="Rosa"></button>
+                  <input id="subtitle-text-color" type="color" value="#FFFFFF" aria-label="Color personalizado">
+                  <input id="subtitle-text-hex" class="color-hex" type="text" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Código de color">
+                  <output id="subtitle-text-color-value" for="subtitle-text-color">#FFFFFF</output>
+                </div>
               </div>
             </label>
             <label class="preview-control" for="subtitle-background-opacity">
@@ -132,8 +141,17 @@
             <label class="preview-control" for="subtitle-background-color">
               <span>Subtitle background</span>
               <div class="color-control">
-                <input id="subtitle-background-color" type="color" value="#000000">
-                <output id="subtitle-background-color-value" for="subtitle-background-color">#000000</output>
+                <div class="sws" data-pick="subtitle-background-color" data-hex="subtitle-background-hex">
+                  <button type="button" class="sw" data-c="#000000" style="background:#000000" aria-label="Negro"></button>
+                  <button type="button" class="sw" data-c="#333333" style="background:#333333" aria-label="Gris oscuro"></button>
+                  <button type="button" class="sw" data-c="#0a2540" style="background:#0a2540" aria-label="Azul marino"></button>
+                  <button type="button" class="sw" data-c="#8b1e1e" style="background:#8b1e1e" aria-label="Rojo oscuro"></button>
+                  <button type="button" class="sw" data-c="#ffd60a" style="background:#ffd60a" aria-label="Amarillo"></button>
+                  <button type="button" class="sw" data-c="#ffffff" style="background:#ffffff" aria-label="Blanco"></button>
+                  <input id="subtitle-background-color" type="color" value="#000000" aria-label="Color de fondo personalizado">
+                  <input id="subtitle-background-hex" class="color-hex" type="text" value="#000000" maxlength="7" spellcheck="false" aria-label="Código del fondo">
+                  <output id="subtitle-background-color-value" for="subtitle-background-color">#000000</output>
+                </div>
               </div>
             </label>
           </div>

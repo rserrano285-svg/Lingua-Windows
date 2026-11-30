@@ -2,6 +2,11 @@
 
 Las versiones se documentan aquí y en las notas de release de GitHub; no se muestran en el nombre de la app.
 
+## Mejora — Colores de letra como en iOS (2026-11-29)
+
+- Paletas rápidas para el color del texto (blanco, amarillo, azul claro, verde, naranja, rosa) y para el fondo (negro, gris, marino, rojo, amarillo, blanco).
+- Selector de color personalizado y campo de código hexadecimal, sincronizados con la vista previa y con el video final.
+
 ## Corrección — Error 500 persistente de Google (2026-11-29)
 
 - Cadena de respaldo: `clients5.google.com` → `translate.googleapis.com` → **MyMemory**.
