@@ -1,6 +1,6 @@
 # RS Video Translator (Windows)
 
-Current release: **v7** (see [CHANGELOG.md](CHANGELOG.md) and the GitHub releases).
+Current release: **v8** (see [CHANGELOG.md](CHANGELOG.md) and the GitHub releases).
 
 RS Video Translator is an open-source Windows desktop app for translating videos locally in the browser. It transcribes speech with [faster-whisper](https://github.com/SYSTRAN/faster-whisper), translates subtitles with **Google Translate**, **Argos Translate** or an optional local **Qwen3** model, and produces a downloadable MP4 with translated subtitles burned into the picture.
 

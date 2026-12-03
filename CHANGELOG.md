@@ -2,7 +2,12 @@
 
 Las versiones se documentan aquí y en las notas de release de GitHub; no se muestran en el nombre de la app.
 
-Versión actual: **v7** (2026-12-02).
+Versión actual: **v8** (2026-12-03).
+
+## Mejora — Icono RS-VT en negro con letra azul bold (2026-12-03)
+
+- Icono de Windows y favicon: fondo negro, letras **RS-VT** en azul `#5aa2ff` con tipografía Arial Black (bold) y tamaño ajustado para que se lean bien en 16×16.
+- Se añade `static/rsvt-dark.ico`, usado por el acceso directo del escritorio.
 
 ## Mejora — Renombrado a RS Video Translator (2026-12-02)
 
