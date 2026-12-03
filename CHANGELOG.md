@@ -1,6 +1,33 @@
-# Changelog — Lingua (Windows)
+# Changelog — RS Video Translator (Windows)
 
 Las versiones se documentan aquí y en las notas de release de GitHub; no se muestran en el nombre de la app.
+
+Versión actual: **v7** (2026-12-02).
+
+## Mejora — Renombrado a RS Video Translator (2026-12-02)
+
+- La app se llama ahora **RS Video Translator** en título, marca y documentación; el icono usa la marca corta **RS-VT**.
+- El script de arranque pasa a ser `start-rsvt.ps1`, con `start-rsvt.vbs` para abrir con doble clic sin ventana de PowerShell; la carpeta de trabajo es `~/Downloads/RS Video Translator Windows/datos`.
+- Los vídeos guardados se sugieren como `rsvt-translated1.mp4`, `rsvt-translated2.mp4`, etc.
+- Se mantienen las claves internas de almacenamiento por compatibilidad; los repositorios de GitHub conservan su nombre anterior.
+
+## Corrección — Doblaje colgado al renderizar (2026-12-02)
+
+- `pyttsx3.runAndWait()` se colgaba al encadenar varias frases desde el hilo de Flask (la segunda frase nunca terminaba).
+- Se sustituye por SAPI directo (`win32com`), con `CoInitialize`/`CoUninitialize` y escritura síncrona del WAV. Añadida `pywin32` a `requirements.txt`.
+- Verificado con las voces Zira y David: ambas generan una pista de 5 s con audio.
+
+## Mejora — Identificar la voz original para el doblaje (2026-12-02)
+
+- Se detecta automáticamente si la voz original es masculina o femenina (análisis de tono de hasta 2 minutos) y se muestra en la sección de doblaje.
+- La opción **Automática** elige una voz instalada del mismo género; el usuario puede elegir otra voz de la lista.
+- Si no se puede detectar, se indica y se usa la primera voz instalada.
+
+## Mejora — Copiar texto y descargar SRT como en iOS (2026-12-02)
+
+- **Copy translated text**: copia al portapapeles todas las líneas traducidas (incluidas las editadas), una por línea.
+- **Download subtitles (.srt)**: genera un archivo SRT con tiempos `HH:MM:SS,mmm` y nombre incremental `subtitles1.srt`, `subtitles2.srt`, etc.
+- Ambos botones están disponibles en cuanto termina la traducción, sin necesidad de renderizar el video.
 
 ## Mejora — Colores de letra como en iOS (2026-11-29)
 
@@ -20,7 +47,7 @@ Las versiones se documentan aquí y en las notas de release de GitHub; no se mue
 
 ## Mejora — Nombre incremental al guardar (2026-11-28)
 
-- Al guardar el video se sugiere `lingua-translated1.mp4`, `lingua-translated2.mp4`, etc.
+- Al guardar el video se sugiere `rsvt-translated1.mp4`, `rsvt-translated2.mp4`, etc.
 - El selector de guardado usa ese nombre y el enlace de descarga también.
 
 ## V2

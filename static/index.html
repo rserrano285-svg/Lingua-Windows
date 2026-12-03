@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f3f5f7">
-    <title>Lingua - local video subtitles</title>
-    <link rel="icon" href="/static/lingua.ico" type="image/x-icon">
+    <title>RS Video Translator - local video subtitles</title>
+    <link rel="icon" href="/static/rsvt.svg" type="image/svg+xml">
+    <link rel="icon" href="/static/rsvt.ico" type="image/x-icon">
     <link rel="stylesheet" href="/static/styles.css">
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Lingua home"><span class="brand-mark">L</span> Lingua</a>
+      <a class="brand" href="/" aria-label="RS Video Translator home"><span class="brand-mark">RS-VT</span> RS Video Translator</a>
       <div class="topbar-actions">
         <span class="privacy"><span class="privacy-dot"></span> Your videos stay on this device</span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
@@ -162,6 +163,7 @@
             <span>Include optional dubbing in the video</span>
           </label>
           <p class="dubbing-note">Off by default. When enabled, the translated voice is mixed over the original audio at a lower volume.</p>
+          <p class="dubbing-note" id="voice-gender-note" hidden></p>
           <label class="voice-control hidden" id="dubbing-voice-control" for="dubbing-voice">
             <span>Choose an installed voice</span>
             <select id="dubbing-voice" disabled>
@@ -171,6 +173,8 @@
           </label>
           <p class="dubbing-note" id="dubbing-status" role="status"></p>
           <div class="result-actions">
+            <button class="secondary-button" id="copy-text-button" type="button">Copy translated text</button>
+            <button class="secondary-button" id="copy-srt-button" type="button">Download subtitles (.srt)</button>
             <button class="primary-button" id="render-button" type="button">Create translated video <span aria-hidden="true">↗</span></button>
             <a class="primary-button download-button hidden" id="download-button" href="#" download>Guardar video (elige ubicación) <span aria-hidden="true">↓</span></a>
           </div>
@@ -180,7 +184,7 @@
       </section>
 
       <footer>
-        <span>LINGUA V2 · OPEN SOURCE · RUNS ON YOUR COMPUTER</span>
+        <span>RS VIDEO TRANSLATOR · OPEN SOURCE · RUNS ON YOUR COMPUTER</span>
         <span id="engine-footer">Speech recognition: Whisper · Translation: Argos Translate</span>
         <a class="donate-link" href="https://paypal.me/rene285serrano" target="_blank" rel="noopener noreferrer">Donar / Apoyar El Proyecto ♥</a>
       </footer>

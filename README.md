@@ -1,14 +1,16 @@
-# Lingua
+# RS Video Translator (Windows)
 
-Lingua is an open-source Windows desktop app for translating videos locally in the browser. It transcribes speech with [faster-whisper](https://github.com/SYSTRAN/faster-whisper), translates subtitles with **Google Translate**, **Argos Translate** or an optional local **Qwen3** model, and produces a downloadable MP4 with translated subtitles burned into the picture.
+Current release: **v7** (see [CHANGELOG.md](CHANGELOG.md) and the GitHub releases).
+
+RS Video Translator is an open-source Windows desktop app for translating videos locally in the browser. It transcribes speech with [faster-whisper](https://github.com/SYSTRAN/faster-whisper), translates subtitles with **Google Translate**, **Argos Translate** or an optional local **Qwen3** model, and produces a downloadable MP4 with translated subtitles burned into the picture.
 
 The default translation engine is **Google Translate** (best overall accuracy; requires internet). Only subtitle text is sent — the video and audio never leave the computer. **Argos Translate** works offline with installed language models, and **Qwen3** runs locally through Ollama.
 
-Review the video preview and edit each subtitle before rendering. Text size, vertical position, horizontal position, text color, background color and background opacity are applied to the downloaded video. Dubbing is optional and off by default; when enabled, Lingua uses an installed Windows voice (or automatically picks a male/female voice matching the original speaker's pitch) and mixes it over the original audio at a lower volume.
+Review the video preview and edit each subtitle before rendering. Text size, vertical position, horizontal position, text color, background color and background opacity are applied to the downloaded video. You can copy all translated text to the clipboard or download the subtitles as a `.srt` file, just like in the iPhone app. Dubbing is optional and off by default; when enabled, RS Video Translator uses an installed Windows voice (or automatically picks a male/female voice matching the original speaker's pitch) and mixes it over the original audio at a lower volume.
 
 Machine translation and generated voices are not guaranteed to be accurate. Review the transcript and every translated line before sharing or relying on the result.
 
-The iPhone PWA is a **separate project** (`test-whisper` repository); it is not part of this desktop app.
+The iPhone PWA (**RS Video Translator iOS**) is a **separate project** (repository `Lingua-IOS`); it is not part of this desktop app.
 
 ## Requirements
 
@@ -54,7 +56,7 @@ python app.py
 
 Open http://127.0.0.1:5000. The app binds to the local computer only. Supported uploads are MP4, MKV, MOV, WEBM, AVI and M4V; the upload limit is 16 GB. Processing large videos takes longer and needs extra free disk space.
 
-On Windows, double-click `start-lingua.ps1` (or the "Lingua Windows" desktop shortcut) to open the app without a visible console window. The server runs hidden with `pythonw.exe`; close the `pythonw.exe` process to stop it. Finished videos are downloaded to `~/Downloads` (or the location you choose with **Save video (choose location)** in Chromium browsers); working files live under `~/Downloads/Lingua Windows/datos`.
+On Windows, double-click `start-rsvt.vbs` (or the "RS Video Translator Windows" desktop shortcut) to open the app without a visible console window. The VBS launches `start-rsvt.ps1` with PowerShell hidden; you can also run the `.ps1` yourself from a terminal. The server runs hidden with `pythonw.exe`; close the `pythonw.exe` process to stop it. Finished videos are downloaded to `~/Downloads` (or the location you choose with **Save video (choose location)** in Chromium browsers); working files live under `~/Downloads/RS Video Translator Windows/datos`.
 
 ## Speech model size
 
@@ -67,7 +69,7 @@ python app.py
 
 ## Privacy and limitations
 
-- Uploaded videos and rendered copies are kept temporarily under `~/Downloads/Lingua Windows/datos/jobs` and `.../exports`, never inside the project folder; delete that folder in Downloads when you no longer need them. Nothing is uploaded except subtitle text when Google or Qwen3 is selected.
+- Uploaded videos and rendered copies are kept temporarily under `~/Downloads/RS Video Translator Windows/datos/jobs` and `.../exports`, never inside the project folder; delete that folder in Downloads when you no longer need them. Nothing is uploaded except subtitle text when Google or Qwen3 is selected.
 - Processing runs on the CPU and can take longer than the video duration.
 - Source-language detection and automatic translations can make mistakes, especially with noisy audio, overlapping speakers, accents, names, and specialist terms.
 - Subtitles are burned into the downloaded video and cannot be switched off in the player.
@@ -81,4 +83,4 @@ MIT
 
 ## Support
 
-Lingua is free and open source. If it saves you time, you can support development with a voluntary donation: [PayPal (rene285serrano)](https://paypal.me/rene285serrano). Any amount helps.
+RS Video Translator is free and open source. If it saves you time, you can support development with a voluntary donation: [PayPal (rene285serrano)](https://paypal.me/rene285serrano). Any amount helps.

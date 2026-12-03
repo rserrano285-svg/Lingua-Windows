@@ -9,13 +9,13 @@ if (-not (Test-Path -LiteralPath $python)) {
 $appUrl = "http://127.0.0.1:5000/"
 
 if (-not (Test-Path -LiteralPath $python)) {
-    throw "Lingua's Python environment is missing. Follow the setup steps in README.md first."
+    throw "RS Video Translator's Python environment is missing. Follow the setup steps in README.md first."
 }
 
 $isRunning = $false
 try {
     $response = Invoke-WebRequest -Uri $appUrl -TimeoutSec 2 -UseBasicParsing
-    $isRunning = $response.Content.Contains("<title>Lingua")
+    $isRunning = $response.Content.Contains("<title>RS Video Translator")
 } catch {
     $isRunning = $false
 }
@@ -31,12 +31,12 @@ if (-not $isRunning) {
     for ($attempt = 0; $attempt -lt 30; $attempt++) {
         Start-Sleep -Seconds 1
         if ($server.HasExited) {
-            throw "Lingua stopped while starting. Check the server window for the error."
+            throw "RS Video Translator stopped while starting. Check the server window for the error."
         }
 
         try {
             $response = Invoke-WebRequest -Uri $appUrl -TimeoutSec 2 -UseBasicParsing
-            if ($response.Content.Contains("<title>Lingua")) {
+            if ($response.Content.Contains("<title>RS Video Translator")) {
                 $isRunning = $true
                 break
             }
@@ -46,7 +46,7 @@ if (-not $isRunning) {
     }
 
     if (-not $isRunning) {
-        throw "Lingua did not respond at $appUrl. Check the server window for the error."
+        throw "RS Video Translator did not respond at $appUrl. Check the server window for the error."
     }
 }
 

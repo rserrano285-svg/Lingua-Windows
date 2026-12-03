@@ -31,7 +31,7 @@
 body { margin: 0; background: var(--paper); color: var(--ink); transition: background-color .2s ease, color .2s ease; }
 .topbar { height: 74px; padding: 0 max(calc((100vw - 1060px) / 2), 28px); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
 .brand { display: flex; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; font-family: "Segoe UI", Arial, sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -.8px; }
-.brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: white; background: var(--green); font-size: 16px; }
+.brand-mark { min-width: 30px; height: 30px; padding: 0 6px; display: grid; place-items: center; border-radius: 9px; color: white; background: var(--green); font-size: 11px; letter-spacing: .02em; }
 .privacy { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; }
 .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: #20a36a; }
 .topbar-actions { display: flex; align-items: center; gap: 16px; }

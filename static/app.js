@@ -24,21 +24,24 @@ const subtitleList = document.querySelector("#subtitle-list");
 const detectedLanguage = document.querySelector("#detected-language");
 const renderButton = document.querySelector("#render-button");
 const downloadButton = document.querySelector("#download-button");
+const copyTextButton = document.querySelector("#copy-text-button");
+const copySrtButton = document.querySelector("#copy-srt-button");
 
-// Guardar con nombre incremental: lingua-translated1.mp4, lingua-translated2.mp4...
+// Guardar con nombre incremental: rsvt-translated1.mp4, rsvt-translated2.mp4...
 function nextSaveName(base, ext) {
   let n = 1;
   try {
-    const counters = JSON.parse(localStorage.getItem("lingua:saveCounter") || "{}");
+    const counters = JSON.parse(localStorage.getItem("rsvt:saveCounter") || "{}");
     n = (counters[base] || 0) + 1;
     counters[base] = n;
-    localStorage.setItem("lingua:saveCounter", JSON.stringify(counters));
+    localStorage.setItem("rsvt:saveCounter", JSON.stringify(counters));
   } catch (error) {
     n = 1;
   }
   return `${base}${n}.${ext}`;
 }
 const dubbingStatus = document.querySelector("#dubbing-status");
+const voiceGenderNote = document.querySelector("#voice-gender-note");
 const dubbingEnabled = document.querySelector("#dubbing-enabled");
 const dubbingVoiceControl = document.querySelector("#dubbing-voice-control");
 const dubbingVoiceSelect = document.querySelector("#dubbing-voice");
@@ -55,6 +58,7 @@ const subtitleBackgroundColor = document.querySelector("#subtitle-background-col
 const subtitleBackgroundColorValue = document.querySelector("#subtitle-background-color-value");
 
 let jobId = null;
+let detectedVoiceGender = null;
 let jobTimer = null;
 let showingOutputVideo = false;
 let captionXPosition = 50;
@@ -67,7 +71,7 @@ const ALL_LANGUAGES = [
   ["Italian", "it"], ["Portuguese", "pt"], ["Russian", "ru"], ["Chinese", "zh"],
   ["Japanese", "ja"], ["Arabic", "ar"], ["Hindi", "hi"], ["Dutch", "nl"], ["Swedish", "sv"],
 ];
-const themePreferenceKey = "lingua-theme";
+const themePreferenceKey = "rsvt-theme";
 const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 let themePreference = null;
 
@@ -280,6 +284,20 @@ function updateStartButton() {
     (!!sourceSelect.value && sourceSelect.value === targetSelect.value);
 }
 
+function genderLabel() {
+  if (detectedVoiceGender === "female") return "female";
+  if (detectedVoiceGender === "male") return "male";
+  return null;
+}
+
+function dubbingStatusText() {
+  const g = genderLabel();
+  const detected = g
+    ? `Original voice detected: ${g}. Automatic dubbing uses a matching ${g} voice.`
+    : "Original voice not detected; automatic dubbing uses the first installed voice.";
+  return detected + " Dubbing is optional; subtitles stay on with either choice.";
+}
+
 function updateRenderButton() {
   renderButton.disabled = dubbingEnabled.checked && !dubbingVoiceSelect.value;
 }
@@ -293,7 +311,10 @@ async function loadDubbingVoices() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not load installed voices.");
     dubbingVoiceSelect.replaceChildren();
-    dubbingVoiceSelect.add(new Option("Automática (voz similar a la original)", "auto"));
+    const g = genderLabel();
+    const gEs = g === "female" ? "femenina" : g === "male" ? "masculina" : null;
+    dubbingVoiceSelect.add(new Option(
+      gEs ? `Automática (voz ${gEs} detectada)` : "Automática (voz similar a la original)", "auto"));
     for (const voice of data.voices) {
       const gender = voice.gender && voice.gender !== "Voice" ? `, ${voice.gender}` : "";
       dubbingVoiceSelect.add(
@@ -305,7 +326,7 @@ async function loadDubbingVoices() {
       dubbingStatus.textContent = "Install a matching Windows voice to use dubbing.";
     } else {
       dubbingVoiceSelect.disabled = false;
-      dubbingStatus.textContent = "Dubbing is optional; subtitles stay on with either choice.";
+      dubbingStatus.textContent = dubbingStatusText();
     }
     updateRenderButton();
   } catch (error) {
@@ -593,6 +614,13 @@ function pollJob() {
         clearInterval(jobTimer);
         progressNote.textContent = "Review the subtitles, then create the downloadable video.";
         detectedLanguage.textContent = `Detected: ${job.source_language}`;
+        detectedVoiceGender = job.voice_gender || "unknown";
+        const g = genderLabel();
+        voiceGenderNote.hidden = false;
+        voiceGenderNote.textContent = g
+          ? `Original voice: ${g} (detected from the audio). Automatic dubbing will match it.`
+          : "Original voice: could not be detected. Automatic dubbing will use the first installed voice.";
+        if (dubbingEnabled.checked) dubbingStatus.textContent = dubbingStatusText();
         renderSubtitles(job.segments);
         showingOutputVideo = false;
         videoPreview.src = `/api/jobs/${jobId}/video`;
@@ -615,6 +643,8 @@ function pollJob() {
 
 startButton.addEventListener("click", async () => {
   clearError();
+  detectedVoiceGender = null;
+  voiceGenderNote.hidden = true;
   results.classList.add("hidden");
   downloadButton.classList.add("hidden");
   renderButton.classList.remove("hidden");
@@ -657,6 +687,49 @@ function editedSegments() {
       text: row.querySelector(".translated-text").value,
     };
   });
+}
+
+// Igual que en la versión iOS: copiar el texto traducido y descargar el .srt.
+function srtTime(seconds) {
+  const ms = Math.max(0, Math.round(Number(seconds || 0) * 1000));
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  const r = ms % 1000;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(r).padStart(3, "0")}`;
+}
+
+function makeSrt(segments) {
+  return segments.map((segment, index) =>
+    `${index + 1}\n${srtTime(segment.start)} --> ${srtTime(segment.end)}\n${segment.text.trim()}\n`
+  ).join("\n");
+}
+
+function flashLabel(button, message) {
+  const original = button.dataset.originalLabel || button.textContent;
+  button.dataset.originalLabel = original;
+  button.textContent = message;
+  setTimeout(() => { button.textContent = original; }, 1500);
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const temporal = document.createElement("textarea");
+    temporal.value = text;
+    temporal.style.position = "fixed";
+    temporal.style.opacity = "0";
+    document.body.appendChild(temporal);
+    temporal.select();
+    const ok = document.execCommand("copy");
+    temporal.remove();
+    return ok;
+  } catch (error) {
+    return false;
+  }
 }
 
 function pollRender() {
@@ -734,7 +807,7 @@ loadLanguages();
 
 
 downloadButton.addEventListener("click", async (event) => {
-  const saveName = nextSaveName("lingua-translated", "mp4");
+  const saveName = nextSaveName("rsvt-translated", "mp4");
   downloadButton.download = saveName;
   if (typeof window.showSaveFilePicker !== "function") return;
   event.preventDefault();
@@ -755,3 +828,23 @@ downloadButton.addEventListener("click", async (event) => {
     downloadButton.disabled = false;
   }
 });
+
+copyTextButton.addEventListener("click", async () => {
+  const segmentos = editedSegments();
+  if (!segmentos.length) return;
+  const ok = await copyToClipboard(segmentos.map((s) => s.text).join("\n"));
+  flashLabel(copyTextButton, ok ? "Copied" : "Couldn't copy");
+});
+
+copySrtButton.addEventListener("click", () => {
+  const segmentos = editedSegments();
+  if (!segmentos.length) return;
+  const url = URL.createObjectURL(new Blob([makeSrt(segmentos)], { type: "text/plain;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nextSaveName("subtitles", "srt");
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  flashLabel(copySrtButton, "Saved .srt");
+});
+

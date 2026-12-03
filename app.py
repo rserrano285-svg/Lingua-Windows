@@ -19,7 +19,7 @@ from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
 
 APP_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path(os.environ.get("VIDEO_TRANSLATOR_DATA", Path.home() / "Downloads" / "Lingua Windows" / "datos"))
+DATA_DIR = Path(os.environ.get("VIDEO_TRANSLATOR_DATA", Path.home() / "Downloads" / "RS Video Translator Windows" / "datos"))
 JOBS_DIR = DATA_DIR / "jobs"
 EXPORT_DIR = DATA_DIR / "exports"
 ALLOWED_EXTENSIONS = {".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v"}
@@ -166,7 +166,7 @@ def _mymemory_translate(text, source_language, target_language):
     pair = f"{source_language}|{target_language}"
     query = urllib.parse.urlencode({"q": text, "langpair": pair})
     url = "https://api.mymemory.translated.net/get?" + query
-    req = urllib.request.Request(url, headers={"User-Agent": "Lingua/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "RS Video Translator/1.0"})
     with urllib.request.urlopen(req, timeout=20) as response:
         data = json.loads(response.read().decode("utf-8"))
     translated = (data.get("responseData") or {}).get("translatedText", "")
@@ -298,7 +298,7 @@ def _estimate_voice_gender(video_path):
                     samples = samples.mean(axis=0)
                 chunks.append(samples)
                 total += len(samples)
-                if total >= int(stream.rate) * 60:
+                if total >= int(stream.rate) * 120:
                     break
             audio = np.concatenate(chunks)
             rate = int(stream.rate)
@@ -518,7 +518,8 @@ def _write_ass(
 
 def _create_dub_track(segments, voice_id, duration, output_path, temp_dir, job_id):
     import numpy as np
-    import pyttsx3
+    import pythoncom
+    import win32com.client
 
     sample_rate = 24000
     track = np.zeros(max(1, round(duration * sample_rate)), dtype=np.float32)
@@ -529,21 +530,31 @@ def _create_dub_track(segments, voice_id, duration, output_path, temp_dir, job_i
         raise ValueError("There are no translated subtitle lines to dub.")
 
     with _tts_lock:
-        engine = pyttsx3.init()
+        pythoncom.CoInitialize()
+        speaker = None
         try:
-            available_voices = engine.getProperty("voices")
-            voice = next(
-                (item for item in available_voices if str(item.id) == voice_id),
-                None,
-            )
+            # SAPI directo: pyttsx3.runAndWait() se cuelga al encadenar varias
+            # frases fuera de un bucle de mensajes (por ejemplo en el hilo Flask).
+            speaker = win32com.client.Dispatch("SAPI.SpVoice")
+            available_voices = speaker.GetVoices()
+            voice = None
+            for voice_index in range(available_voices.Count):
+                item = available_voices.Item(voice_index)
+                if str(item.Id) == voice_id:
+                    voice = item
+                    break
             if voice is None:
                 raise ValueError("The selected dubbing voice is no longer available.")
-            engine.setProperty("voice", voice.id)
+            speaker.Voice = voice
 
             for index, segment in enumerate(utterances):
                 clip_path = voice_clips_dir / f"line-{index:05}.wav"
-                engine.save_to_file(segment["text"], str(clip_path))
-                engine.runAndWait()
+                stream = win32com.client.Dispatch("SAPI.SpFileStream")
+                stream.Open(str(clip_path), 3)  # SSFMCreateForWrite
+                speaker.AudioOutputStream = stream
+                speaker.Speak(segment["text"])
+                stream.Close()
+                stream = None
                 if not clip_path.is_file():
                     raise RuntimeError(f"The voice engine did not create line {index + 1}.")
 
@@ -574,7 +585,8 @@ def _create_dub_track(segments, voice_id, duration, output_path, temp_dir, job_i
                 progress = 10 + round(35 * (index + 1) / len(utterances))
                 _set_job(job_id, progress=progress)
         finally:
-            engine.stop()
+            speaker = None
+            pythoncom.CoUninitialize()
 
     audio = (np.clip(track, -1.0, 1.0) * 32767).astype("<i2")
     with wave.open(str(output_path), "wb") as audio_file:
@@ -1223,7 +1235,7 @@ def download_video(job_id):
         job["_output_path"],
         mimetype="video/mp4",
         as_attachment=True,
-        download_name="lingua-translated.mp4",
+        download_name="rsvt-translated.mp4",
         conditional=True,
     )
 
