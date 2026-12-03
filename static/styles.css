@@ -117,6 +117,7 @@ select:focus, textarea:focus { outline: 2px solid #93c5fd; outline-offset: 1px; 
 :root[data-theme="dark"] .error-message { border-color: #743b43; background: #321f26; color: #ffb4bc; }
 .hidden { display: none !important; }
 footer { display: flex; justify-content: space-between; gap: 12px; padding: 24px 2px; color: var(--muted); font-size: 11px; letter-spacing: .25px; }
+footer > span + span, footer > a { font-size: 12px; }
 @media (max-width: 600px) {
   main { padding: 43px 16px 18px; }
   .topbar { height: 62px; padding: 0 17px; }
