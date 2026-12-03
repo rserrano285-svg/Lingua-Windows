@@ -116,7 +116,8 @@ select:focus, textarea:focus { outline: 2px solid #93c5fd; outline-offset: 1px; 
 .error-message { margin-top: 16px; padding: 12px 14px; border: 1px solid #f0caca; border-radius: 7px; background: #fff5f4; color: #9d3932; font-size: 12px; line-height: 1.5; }
 :root[data-theme="dark"] .error-message { border-color: #743b43; background: #321f26; color: #ffb4bc; }
 .hidden { display: none !important; }
-footer { display: flex; justify-content: space-between; gap: 12px; padding: 24px 2px; color: var(--muted); font-size: 11px; letter-spacing: .25px; }
+footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 24px 2px; color: var(--muted); font-size: 11px; letter-spacing: .25px; }
+footer > * { flex: 1 1 0; min-width: 0; }
 footer > span + span, footer > a { font-size: 12px; }
 @media (max-width: 600px) {
   main { padding: 43px 16px 18px; }

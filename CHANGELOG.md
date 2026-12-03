@@ -8,6 +8,7 @@ Versión actual: **v8** (2026-12-03).
 
 - El pie de página pasa de 9 px a 11 px (~20 % más grande) para que se lea mejor.
 - El texto del motor de voz y el enlace de apoyo se ajustan a 12 px para que se vean del mismo tamaño que el texto en mayúsculas.
+- Los tres textos se alinean en columnas del mismo ancho y con el mismo borde superior.
 - No cambia la versión ni la revisión: se mantiene **v8**.
 
 ## Mejora — Icono RS-VT en negro con letra azul bold (2026-12-03)
