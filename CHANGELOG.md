@@ -4,6 +4,11 @@ Las versiones se documentan aquí y en las notas de release de GitHub; no se mue
 
 Versión actual: **v8** (2026-12-03).
 
+## Mejora — Pie de página más grande (2026-12-03)
+
+- El pie de página pasa de 9 px a 11 px (~20 % más grande) para que se lea mejor.
+- No cambia la versión ni la revisión: se mantiene **v8**.
+
 ## Mejora — Icono RS-VT en negro con letra azul bold (2026-12-03)
 
 - Icono de Windows y favicon: fondo negro, letras **RS-VT** en azul `#5aa2ff` con tipografía Arial Black (bold) y tamaño ajustado para que se lean bien en 16×16.
