@@ -10,7 +10,7 @@ Review the video preview and edit each subtitle before rendering. Text size, ver
 
 Machine translation and generated voices are not guaranteed to be accurate. Review the transcript and every translated line before sharing or relying on the result.
 
-The iPhone PWA (**RS Video Translator iOS**) is a **separate project** (repository `Lingua-IOS`); it is not part of this desktop app.
+The iPhone PWA (**RS Video Translator iOS**) is a **separate project** (repository `RS-Video-Translator-IOS`); it is not part of this desktop app.
 
 ## Requirements
 
